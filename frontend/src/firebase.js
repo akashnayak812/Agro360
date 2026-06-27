@@ -13,10 +13,29 @@ const firebaseConfig = {
     measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
+// Initialize Firebase safely
+let app = null;
+let auth = null;
+let googleProvider = null;
+let analytics = null;
+
+if (import.meta.env.VITE_FIREBASE_API_KEY) {
+    try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        googleProvider = new GoogleAuthProvider();
+        if (firebaseConfig.measurementId) {
+            try {
+                analytics = getAnalytics(app);
+            } catch (e) {
+                console.warn("Analytics initialization failed:", e);
+            }
+        }
+    } catch (e) {
+        console.warn("Firebase setup failed:", e);
+    }
+} else {
+    console.warn("⚠️ VITE_FIREBASE_API_KEY is missing. Running in offline/mock auth mode.");
+}
 
 export { app, analytics, auth, googleProvider };

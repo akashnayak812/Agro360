@@ -42,6 +42,7 @@ i18n
     .init({
         supportedLngs: LANGUAGES.map(l => l.code),
         fallbackLng: 'en',
+        load: 'languageOnly',
         debug: false,
 
         detection: {
@@ -59,7 +60,7 @@ i18n
         },
 
         react: {
-            useSuspense: true,
+            useSuspense: false,
         },
     });
 

@@ -19,6 +19,11 @@ export const AuthProvider = ({ children }) => {
     const [error, setError] = useState(null);
 
     useEffect(() => {
+        if (!auth) {
+            console.log("Firebase Auth not initialized, disabling auth state listener");
+            setLoading(false);
+            return;
+        }
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             console.log("Auth State Changed:", currentUser ? "User Logged In" : "No User");
             setUser(currentUser);
@@ -44,6 +49,15 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         setError(null);
+        if (!auth) {
+            console.warn("Firebase Auth not initialized. Logging in as Demo User.");
+            setUser({
+                uid: 'demo-user-123',
+                displayName: email.split('@')[0] || 'Demo Farmer',
+                email: email
+            });
+            return true;
+        }
         try {
             await signInWithEmailAndPassword(auth, email, password);
             return true;
@@ -56,6 +70,15 @@ export const AuthProvider = ({ children }) => {
 
     const register = async (name, email, password) => {
         setError(null);
+        if (!auth) {
+            console.warn("Firebase Auth not initialized. Registering as Demo User.");
+            setUser({
+                uid: 'demo-user-' + Date.now(),
+                displayName: name,
+                email: email
+            });
+            return true;
+        }
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             await updateProfile(userCredential.user, { displayName: name });
@@ -69,6 +92,16 @@ export const AuthProvider = ({ children }) => {
 
     const loginWithGoogle = async () => {
         setError(null);
+        if (!auth) {
+            console.warn("Firebase Auth not initialized. Signing in with Demo Google account.");
+            setUser({
+                uid: 'demo-google-user',
+                displayName: 'Agro360 Farmer (Google)',
+                email: 'farmer@agro360.demo',
+                photoURL: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'
+            });
+            return true;
+        }
         try {
             await signInWithPopup(auth, googleProvider);
             return true;
@@ -80,6 +113,10 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = async () => {
+        if (!auth) {
+            setUser(null);
+            return true;
+        }
         try {
             await signOut(auth);
             return true;
